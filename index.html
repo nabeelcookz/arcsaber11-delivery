@@ -106,6 +106,20 @@ h1{animation:drop 1s cubic-bezier(.2,1.6,.4,1) both;transform-origin:left bottom
 h1{text-shadow:0 6px 0 #6a0812,0 10px 22px rgba(0,0,0,.5),0 0 34px rgba(240,195,94,.35)}
 .done h1{animation:shake .6s infinite}
 @media(prefers-reduced-motion:reduce){.aurora,#fx{display:none}}
+
+.flake{position:absolute;top:-40px;animation:fallspin linear infinite;opacity:.85}
+.flake svg{width:100%;height:100%;display:block}
+@keyframes fallspin{to{transform:translate(60px,110vh) rotate(540deg)}}
+.deco{position:absolute;pointer-events:none;opacity:.32;animation:spin 30s linear infinite;z-index:0}
+.deco svg{width:100%;height:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel::before{content:"";position:absolute;left:-6px;right:-6px;top:-10px;height:18px;background:#fff;border-radius:14px 14px 10px 10px;box-shadow:0 3px 0 #d5e3ee}
+.panel::after{content:"";position:absolute;top:4px;left:12%;width:9px;height:12px;background:#fff;border-radius:0 0 6px 6px;box-shadow:60px -2px 0 -1px #fff,150px 1px 0 -2px #fff,230px -1px 0 #fff}
+.sticker{position:relative}
+.sticker::before{content:"";position:absolute;left:-4px;right:-4px;top:-9px;height:14px;background:#fff;border-radius:12px 12px 8px 8px;box-shadow:0 2px 0 #d5e3ee}
+.drift{position:relative;height:80px;margin-top:-6px;pointer-events:none}
+.drift svg{width:100%;height:100%;display:block}
+@media(max-width:600px){.deco{opacity:.22}}
 </style>
 <style>body{margin:0}</style>
 </head>
@@ -145,6 +159,7 @@ h1{text-shadow:0 6px 0 #6a0812,0 10px 22px rgba(0,0,0,.5),0 0 34px rgba(240,195,
   </div>
   <div class="fig" id="fig"><svg id="scene" role="img" aria-label="Delivery route from the racket shop through each checkpoint to Santa Adwaith and Baby Nabeel"></svg></div>
 </main>
+<div class="drift" aria-hidden="true"><svg viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 40 C120 10 220 50 340 30 S560 5 700 32 S940 50 1060 22 S1180 30 1200 26 V70 H0z" fill="#eef5fa" opacity=".9"/><path d="M0 56 C160 36 300 62 460 46 S760 34 900 52 S1120 44 1200 48 V70 H0z" fill="#fff"/></svg></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="hol" viewBox="0 0 64 54"><path d="M30 30 C20 14 6 18 2 8 C10 10 14 4 22 8 C22 16 30 18 30 30z" fill="#1d7a3a" stroke="#0e4d22" stroke-width="1.5"/><path d="M32 30 C38 12 54 10 60 2 C60 12 64 18 56 22 C48 22 44 30 32 30z" fill="#26914a" stroke="#0e4d22" stroke-width="1.5"/><circle cx="30" cy="34" r="6" fill="#d7192d"/><circle cx="40" cy="36" r="5.5" fill="#e5293d"/><circle cx="34" cy="43" r="5.5" fill="#b3121f"/><circle cx="28" cy="32" r="1.6" fill="#fff" opacity=".7"/></symbol>
@@ -179,8 +194,11 @@ function pos(now){
 }
 $('marq').innerHTML='ARCSABER 11 TOUR<span>★</span>ON ITS WAY<span>★</span>SANTA ADWAITH DELIVERS<span>★</span>18 DEC · 3 PM<span>★</span>'.repeat(6);
 
-// falling snow
-$('snow').innerHTML=Array.from({length:40},(_,i)=>{const s=2+(i*7%5);return `<i style="left:${(i*37)%100}%;width:${s}px;height:${s}px;animation-duration:${8+(i*13)%10}s;animation-delay:-${(i*17)%12}s"></i>`}).join('');
+const FLAKE='<svg viewBox="-12 -12 24 24"><g stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"><g transform="rotate(0)"><path d="M0 0V-10M0 -6l-3 -3M0 -6l3 -3M0 -2.5l-2 -2M0 -2.5l2 -2"/></g><g transform="rotate(60)"><path d="M0 0V-10M0 -6l-3 -3M0 -6l3 -3M0 -2.5l-2 -2M0 -2.5l2 -2"/></g><g transform="rotate(120)"><path d="M0 0V-10M0 -6l-3 -3M0 -6l3 -3M0 -2.5l-2 -2M0 -2.5l2 -2"/></g><g transform="rotate(180)"><path d="M0 0V-10M0 -6l-3 -3M0 -6l3 -3M0 -2.5l-2 -2M0 -2.5l2 -2"/></g><g transform="rotate(240)"><path d="M0 0V-10M0 -6l-3 -3M0 -6l3 -3M0 -2.5l-2 -2M0 -2.5l2 -2"/></g><g transform="rotate(300)"><path d="M0 0V-10M0 -6l-3 -3M0 -6l3 -3M0 -2.5l-2 -2M0 -2.5l2 -2"/></g></g></svg>';
+// heavy snowfall: dots plus spinning six-point flakes, and big decorative flakes
+$('snow').innerHTML=Array.from({length:120},(_,i)=>{const s=1.5+(i*7%6)*.9;return `<i style="left:${(i*37+i*i)%100}%;width:${s}px;height:${s}px;opacity:${.35+(i%5)*.13};${s>5?'filter:blur(1px);':''}animation-duration:${6+(i*13)%11}s;animation-delay:-${(i*17)%14}s"></i>`}).join('')
+ +Array.from({length:22},(_,i)=>{const z=10+(i*5)%16;return `<div class="flake" style="left:${(i*29+7)%100}%;width:${z}px;height:${z}px;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*11)%16}s">${FLAKE}</div>`}).join('');
+document.getElementById('main').insertAdjacentHTML('afterbegin',[[2,34,46],[1,58,34],[3,80,52],[96,30,44],[94,62,30],[50,6,26]].map(([x,y,z],i)=>`<div class="deco" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-duration:${24+i*6}s">${FLAKE}</div>`).join(''));
 
 // string lights
 const cols=['#ff3b4e','#ffd24a','#3ee07a','#5fb8ff','#ff9a3b'];
