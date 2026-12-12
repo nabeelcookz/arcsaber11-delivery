@@ -168,6 +168,26 @@ h1{color:transparent;background:linear-gradient(110deg,transparent 42%,rgba(255,
 .mus svg{width:28px;height:28px}
 .mus.off{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 50%),#0b4426}
 .mus.on svg{animation:ring 1.6s ease-in-out infinite}
+
+/* ---- 3D pass ---- */
+.top>div:first-child{perspective:900px}
+h1{transform-origin:0 70%;filter:drop-shadow(1px 2px 0 #c8162a) drop-shadow(1px 2px 0 #b3121f) drop-shadow(1px 2px 0 #9e0e1c) drop-shadow(1px 2px 0 #8a0c18) drop-shadow(1px 2px 0 #760a15) drop-shadow(1px 2px 0 #620811) drop-shadow(1px 2px 0 #4e060d) drop-shadow(0 16px 18px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(240,195,94,.3));-webkit-text-stroke:3px #a10f1d;animation:drop 1s cubic-bezier(.2,1.6,.4,1) both,glint 4.5s 1.4s ease-in-out infinite,sway 7s 1.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateY(14deg) rotateX(5deg)}50%{transform:rotateY(6deg) rotateX(2deg) translateY(-4px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-80px) rotateX(60deg) scale(.8)}to{transform:rotateY(14deg) rotateX(5deg)}}
+.sticker{box-shadow:0 2px 0 #18a246,0 4px 0 #14913e,0 6px 0 #107f36,0 8px 0 #0c6c2e,0 10px 0 #095a26,0 18px 26px rgba(0,0,0,.5),0 0 24px rgba(60,240,120,.4)}
+.pill{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 #b8101f,0 4px 0 #9e0d1b,0 6px 0 #840b17,0 8px 0 #6a0812,0 14px 22px rgba(0,0,0,.5),0 0 18px rgba(240,195,94,.35)}
+.clockwrap{perspective:1000px}
+.clock{transform:rotateX(16deg);transform-style:preserve-3d;transform-origin:50% 100%}
+.box{border-radius:14px}
+.clock .box:nth-child(odd){background:linear-gradient(transparent calc(50% - 1.5px),rgba(0,0,0,.45) calc(50% - 1.5px),rgba(0,0,0,.45) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(110deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat,linear-gradient(rgba(255,255,255,.26) 0,rgba(255,255,255,.1) 50%,rgba(0,0,0,.14) 50%,rgba(0,0,0,.02) 100%),linear-gradient(#ea3044,#a10f1d);background-size:100% 100%,300% 100%,100% 100%,100% 100%;background-position:0 0,160% 0,0 0,0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 #b3121f,0 4px 0 #9a0e1b,0 6px 0 #840b17,0 8px 0 #6e0913,0 10px 0 #58070f,0 12px 0 #44050b,0 26px 30px rgba(0,0,0,.55),0 0 22px rgba(240,195,94,.3)}
+.clock .box:nth-child(even){background:linear-gradient(transparent calc(50% - 1.5px),rgba(0,0,0,.45) calc(50% - 1.5px),rgba(0,0,0,.45) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(110deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat,linear-gradient(rgba(255,255,255,.24) 0,rgba(255,255,255,.08) 50%,rgba(0,0,0,.14) 50%,rgba(0,0,0,.02) 100%),linear-gradient(#27a052,#0c5a2a);background-size:100% 100%,300% 100%,100% 100%,100% 100%;background-position:0 0,160% 0,0 0,0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 #1a8a43,0 4px 0 #157a3a,0 6px 0 #116a32,0 8px 0 #0d5a2a,0 10px 0 #094a22,0 12px 0 #063a1a,0 26px 30px rgba(0,0,0,.55),0 0 22px rgba(240,195,94,.3)}
+@keyframes tileshine{0%{background-position:0 0,160% 0,0 0,0 0}30%,100%{background-position:0 0,-60% 0,0 0,0 0}}
+.box .hg{position:absolute;top:50%;width:7px;height:20px;margin-top:-10px;background:linear-gradient(90deg,#c9a24a,#f7dc8c,#a8812f);border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.box .hg.l{left:-5px}.box .hg.r{right:-5px}
+.num{filter:drop-shadow(0px 1.5px 0 #f0c870) drop-shadow(0px 1.5px 0 #d9aa4e) drop-shadow(0px 1.5px 0 #c08f3c) drop-shadow(0px 1.5px 0 #a6772f) drop-shadow(0px 1.5px 0 #8a6024) drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.lab{text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.box:nth-child(4){animation:flipin .8s 1.26s cubic-bezier(.2,1.4,.4,1) both,tileshine 5s 2.65s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){h1{transform:rotateY(10deg) rotateX(4deg)}}
 </style>
 <style>body{margin:0}</style>
 </head>
@@ -209,10 +229,10 @@ h1{color:transparent;background:linear-gradient(110deg,transparent 42%,rgba(255,
         <svg class="holly l" viewBox="0 0 64 54" aria-hidden="true"><use href="#hol"/></svg>
         <svg class="holly r" viewBox="0 0 64 54" aria-hidden="true"><use href="#hol"/></svg>
         <div class="clock" aria-live="off">
-          <div class="box"><span class="num" id="d">0</span><span class="lab">DAYS</span></div>
-          <div class="box"><span class="num" id="h">00</span><span class="lab">HRS</span></div>
-          <div class="box"><span class="num" id="m">00</span><span class="lab">MIN</span></div>
-          <div class="box"><span class="num" id="s">00</span><span class="lab">SEC</span></div>
+          <div class="box"><span class="num" id="d">0</span><span class="lab">DAYS</span><i class="hg l"></i><i class="hg r"></i></div>
+          <div class="box"><span class="num" id="h">00</span><span class="lab">HRS</span><i class="hg l"></i><i class="hg r"></i></div>
+          <div class="box"><span class="num" id="m">00</span><span class="lab">MIN</span><i class="hg l"></i><i class="hg r"></i></div>
+          <div class="box"><span class="num" id="s">00</span><span class="lab">SEC</span><i class="hg l"></i><i class="hg r"></i></div>
         </div>
       </div>
     </div>
