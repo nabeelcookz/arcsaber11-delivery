@@ -44,7 +44,7 @@ h1{margin:0;font-size:clamp(52px,7.6vw,110px);line-height:.92;letter-spacing:.01
 .tag svg{width:34px;height:30px;margin-left:-6px}
 .right{display:flex;flex-direction:column;align-items:center;gap:6px}
 .racket{width:min(100%,560px);aspect-ratio:560/220}
-.racket svg{width:100%;height:100%;overflow:visible}
+.racket svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}
 .clockwrap{position:relative;padding:14px 18px 0}
 .holly{position:absolute;width:64px;height:54px;top:-4px;z-index:2}
 .holly.l{left:-14px}.holly.r{right:-14px;transform:scaleX(-1)}
@@ -149,29 +149,52 @@ const cols=['#ff3b4e','#ffd24a','#3ee07a','#5fb8ff','#ff9a3b'];
 const lights=`<path d="M0 8 Q80 52 160 26 T320 12" fill="none" stroke="#2a3a2a" stroke-width="2.5"/>`+Array.from({length:9},(_,i)=>{const t=(i+.5)/9,x=t*320,y=8+Math.sin(t*Math.PI*1.6)*30+(t<.5?t*20:10);return `<g transform="translate(${x} ${y}) rotate(${(i%2?12:-10)})"><rect x="-3" y="-2" width="6" height="6" fill="#3b4a3b"/><ellipse class="tw" style="animation-delay:${i*.21}s" cx="0" cy="11" rx="5.5" ry="9" fill="${cols[i%5]}"/><ellipse cx="0" cy="11" rx="11" ry="15" fill="${cols[i%5]}" opacity=".18"/></g>`}).join('');
 $('lightsL').innerHTML=lights;$('lightsR').innerHTML=lights;
 
-function racketShape(strW){
+// Isometric (squarish) head like a real ArcSaber: superellipse, a touch wider at the tip.
+function headPts(a,b,from,to,steps){const n=2.6,o=[];for(let i=0;i<=steps;i++){const t=from+(to-from)*i/steps,c=Math.cos(t),s=Math.sin(t);let x=a*Math.sign(c)*Math.abs(c)**(2/n),y=b*Math.sign(s)*Math.abs(s)**(2/n);y*=1+.07*(-x/a);o.push([x,y])}return o}
+const headPath=(a,b)=>'M'+headPts(a,b,0,Math.PI*2,120).map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z';
+function racketShape(k){
+  const id=String(k).replace('.','_'),inner=headPath(79,59);
   let st='';
-  for(let i=-70;i<=70;i+=9)st+=`<line x1="${i}" y1="-60" x2="${i}" y2="60"/>`;
-  for(let j=-52;j<=52;j+=9)st+=`<line x1="-80" y1="${j}" x2="80" y2="${j}"/>`;
-  return `<clipPath id="rh${strW}"><ellipse rx="74" ry="55"/></clipPath>
-  <ellipse rx="74" ry="55" fill="rgba(255,255,255,.05)"/>
-  <g clip-path="url(#rh${strW})" stroke="rgba(255,255,255,.75)" stroke-width="${strW}">${st}</g>
-  <ellipse rx="79" ry="60" fill="none" stroke="url(#frame)" stroke-width="9"/>
-  <ellipse rx="79" ry="60" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" transform="translate(-1 -2)"/>
-  <path d="M78 -12 L112 -3 L112 3 L78 12" fill="none" stroke="url(#frame)" stroke-width="7" stroke-linejoin="round"/>
-  <rect x="110" y="-3" width="120" height="6" rx="3" fill="#e9eef2"/><rect x="150" y="-3" width="40" height="6" fill="#c81e2f"/>
-  <rect x="228" y="-9" width="96" height="18" rx="7" fill="#151515"/>
-  <g stroke="#f4f4f4" stroke-width="2.4">${Array.from({length:9},(_,k)=>`<line x1="${232+k*10}" y1="-9" x2="${240+k*10}" y2="9"/>`).join('')}</g>
-  <rect x="322" y="-11" width="10" height="22" rx="4" fill="#c81e2f"/>`;
+  for(let x=-76;x<=76;x+=6.6)st+=`<line x1="${x.toFixed(1)}" y1="-64" x2="${x.toFixed(1)}" y2="64" stroke="#f8f8f8"/>`;
+  for(let y=-58;y<=58;y+=5.2)st+=`<line x1="-82" y1="${y.toFixed(1)}" x2="82" y2="${y.toFixed(1)}" stroke="#e4e4e4"/>`;
+  const grom=headPts(83.5,63.5,0,Math.PI*2,64).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r=".9"/>`).join('');
+  const hl='M'+headPts(86.5,66.5,Math.PI*1.05,Math.PI*1.62,30).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+  const wrap=Array.from({length:10},(_,i)=>{const x=266+i*8.6;return `<path d="M${x} -10.5 L${x+8} -10.5 L${x+13.5} 10.5 L${x+5.5} 10.5z" fill="url(#gp${id})" stroke="#000" stroke-width=".8"/>`}).join('');
+  return `<defs>
+   <linearGradient id="fr${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset=".35" stop-color="#dfe1e5"/><stop offset=".7" stop-color="#a9adb5"/><stop offset="1" stop-color="#5d616a"/></linearGradient>
+   <linearGradient id="sh${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d6d9de"/><stop offset="1" stop-color="#6e737b"/></linearGradient>
+   <linearGradient id="rd${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6a"/><stop offset=".5" stop-color="#c8162a"/><stop offset="1" stop-color="#6e0a14"/></linearGradient>
+   <linearGradient id="gp${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a5a"/><stop offset=".3" stop-color="#2a2a2a"/><stop offset=".75" stop-color="#121212"/><stop offset="1" stop-color="#000"/></linearGradient>
+   <radialGradient id="bd${id}" cx=".42" cy=".38" r=".7"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+   <clipPath id="rh${id}"><path d="${inner}"/></clipPath></defs>
+  <path d="${inner}" fill="rgba(255,255,255,.06)"/>
+  <g clip-path="url(#rh${id})" stroke-width="${.75*k/1.4}">${st}<path d="${inner}" fill="url(#bd${id})" stroke="none"/></g>
+  <path d="M86 -17 Q104 -6 126 -2.4" fill="none" stroke="url(#fr${id})" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M86 17 Q104 6 126 2.4" fill="none" stroke="url(#fr${id})" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M90 -14 Q104 -5.5 120 -2.6 M90 14 Q104 5.5 120 2.6" fill="none" stroke="#c8162a" stroke-width="1.1"/>
+  <path d="${headPath(88,68)} ${inner}" fill="url(#fr${id})" fill-rule="evenodd"/>
+  <path d="${headPath(80.6,60.6)}" fill="none" stroke="#c8162a" stroke-width="1.5"/>
+  <path d="${headPath(88,68)}" fill="none" stroke="#3d4048" stroke-width=".9"/>
+  <g fill="#2d3036">${grom}</g>
+  <path d="${hl}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+  <rect x="119" y="-3.6" width="9" height="7.2" rx="1.5" fill="url(#rd${id})"/>
+  <rect x="127" y="-2.5" width="132" height="5" rx="2.5" fill="url(#sh${id})"/>
+  <rect x="168" y="-2.5" width="34" height="5" fill="url(#rd${id})"/><rect x="204" y="-2.5" width="3" height="5" fill="url(#rd${id})"/>
+  <rect x="127" y="-2.5" width="132" height="1.2" fill="#fff" opacity=".8"/>
+  <path d="M256 -2.6 L268 -10.5 L268 10.5 L256 2.6z" fill="url(#gp${id})"/>
+  <rect x="266" y="-10.5" width="88" height="21" rx="4" fill="url(#gp${id})"/>${wrap}
+  <rect x="266" y="-9.2" width="88" height="2" fill="#fff" opacity=".12"/>
+  <rect x="352" y="-12" width="13" height="24" rx="5" fill="url(#sh${id})" stroke="#4a4d55" stroke-width=".8"/>
+  <rect x="356" y="-12" width="2.4" height="24" fill="#c8162a"/>`;
 }
 function shuttle(s){return `<g transform="scale(${s})"><path d="M0 -9 L-38 -22 L-38 22 L0 9z" fill="#fff" stroke="#d8dde2" stroke-width="1.5"/><g stroke="#cfd6dc" stroke-width="1.2">${[-14,-5,4,13].map(y=>`<line x1="0" y1="${y*0.5}" x2="-38" y2="${y*1.5}"/>`).join('')}</g><rect x="-30" y="-17" width="4" height="34" fill="#c81e2f" opacity=".8"/><path d="M0 -9 A11 11 0 0 1 0 9z" fill="#f2e6cf"/><circle cx="2" cy="0" r="9" fill="#f6ead2" stroke="#d9c6a2"/></g>`}
 function sparkle(x,y,s,d){return `<path class="tw" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5z" fill="#ffe7a0"/>`}
 function bow(s){return `<g transform="scale(${s})"><path d="M0 0 C-30 -26 -46 -6 -34 6 C-26 14 -10 8 0 0z" fill="#d7192d" stroke="#8e0c19" stroke-width="2"/><path d="M0 0 C30 -26 46 -6 34 6 C26 14 10 8 0 0z" fill="#c81528" stroke="#8e0c19" stroke-width="2"/><path d="M-4 4 C-14 24 -22 34 -30 44 L-20 44 C-12 32 -6 22 -1 6z" fill="#b3121f"/><path d="M4 4 C14 24 22 34 32 42 L22 46 C12 32 6 22 1 6z" fill="#c81528"/><ellipse rx="8" ry="7" fill="#9e0e1c"/></g>`}
 
 $('hero').innerHTML=`<defs><linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4a5c"/><stop offset=".45" stop-color="#c81e2f"/><stop offset=".7" stop-color="#f6f6f6"/><stop offset="1" stop-color="#b3121f"/></linearGradient></defs>
-  <g transform="translate(130 112) rotate(-14)">${racketShape(1.4)}<g transform="translate(118 2)">${bow(1)}</g></g>
-  <g transform="translate(470 62) rotate(-30)">${shuttle(1)}</g>
-  <g transform="translate(520 150) rotate(-15)">${shuttle(.95)}</g>
+  <g transform="translate(118 118) rotate(-14) scale(1.12)">${racketShape(1.4)}<g transform="translate(118 2)">${bow(1)}</g></g>
+  <g transform="translate(430 182) rotate(-25)">${shuttle(.9)}</g>
+  <g transform="translate(530 150) rotate(-8)">${shuttle(.85)}</g>
   ${sparkle(250,40,1.1,0)}${sparkle(300,170,.8,.4)}${sparkle(420,110,.7,.8)}${sparkle(60,30,.8,.6)}${sparkle(540,40,.6,.2)}${sparkle(380,30,.9,1)}`;
 
 function store(gone){
