@@ -86,22 +86,28 @@ const SANTA_IMG="data:image/webp;base64,UklGRlBrAABXRUJQVlA4IERrAADQnwGdASqQAZAB
 
 const DUBAI=4*3600000;
 const at=(d,h,m)=>Date.UTC(2026,11,d,h,m||0)-DUBAI;
-const START=at(12,14,16), ADW=at(15,18), FLY=at(18,4), END=at(18,15);
+const START=at(12,14,16), ADW=at(15,18), FLY=at(18,7,30), END=at(18,15);
 // every stop on the bar: time, position, name; mini = small checkpoint
 const STOPS=[
  {t:START,p:0,n:'Racket shop'},
- {t:at(13,12),p:.14,n:'Dispatched',mini:1},
- {t:at(14,12),p:.31,n:'On its way to Bangalore',l2:['ON ITS WAY','TO BANGALORE'],mini:1},
+ {t:at(13,12),p:.14,n:'Dispatched',mini:1,manual:1,done:false},
+ {t:at(14,12),p:.31,n:'On its way to Bangalore',l2:['ON ITS WAY','TO BANGALORE'],mini:1,manual:1,done:false},
  {t:ADW,p:.5,n:'Santa Adwaith'},
  {t:FLY,p:.66,n:'Adwaith boards his flight',l2:['BOARDS','FLIGHT'],mini:1},
- {t:at(18,11),p:.83,n:'Dubai to Ras Al Khaimah',l2:['DUBAI TO','RAS AL KHAIMAH'],mini:1},
+ {t:at(18,12,5),p:.83,n:'Dubai to Ras Al Khaimah',l2:['DUBAI TO','RAS AL KHAIMAH'],mini:1},
  {t:END,p:1,n:'Baby Nabeel'}];
 const svg=$('scene'),fig=$('fig');
 const pad=n=>String(n).padStart(2,'0');
 const clamp=x=>Math.min(1,Math.max(0,x));
+// Dispatched and Bangalore only turn on when Nabeel confirms them (done:true);
+// until then the racket creeps toward the next one but waits just short of it.
+// From Santa Adwaith (15 Dec evening) onward everything runs on the clock.
+function passed(z,now){return z.manual&&now<ADW?z.done:now>=z.t}
 function pos(now){
-  for(let i=1;i<STOPS.length;i++){const a=STOPS[i-1],b=STOPS[i];if(now<b.t)return a.p+(b.p-a.p)*clamp((now-a.t)/(b.t-a.t));}
-  return 1;
+  let raw=1;
+  for(let i=1;i<STOPS.length;i++){const a=STOPS[i-1],b=STOPS[i];if(now<b.t){raw=a.p+(b.p-a.p)*clamp((now-a.t)/(b.t-a.t));break;}}
+  if(now<ADW){const w=STOPS.find(z=>z.manual&&!z.done);if(w)raw=Math.min(raw,w.p-.03);}
+  return raw;
 }
 $('marq').innerHTML='ARCSABER 11 TOUR<span>★</span>ON ITS WAY<span>★</span>SANTA ADWAITH DELIVERS<span>★</span>18 DEC · 3 PM<span>★</span>'.repeat(6);
 
@@ -173,7 +179,7 @@ function draw(){
   <rect x="${x0}" y="${by-bh/2}" width="${x2-x0}" height="${bh}" rx="${bh/2}" fill="#021a0b" stroke="#fff" stroke-width="3"/>
   <rect x="${x0}" y="${by-bh/2}" width="${fill}" height="${bh}" rx="${bh/2}" fill="var(--g)" opacity=".7" filter="url(#glow)"/>
   <rect x="${x0}" y="${by-bh/2}" width="${fill}" height="${bh}" rx="${bh/2}" fill="url(#cane)" stroke="#fff" stroke-width="3"/>
-  ${STOPS.filter(z=>z.mini).map((z,i)=>{const x=x0+(x2-x0)*z.p,ok=p>=z.p;const L=z.l2||[z.n.toUpperCase()];return `<circle cx="${x}" cy="${by}" r="${bh*.42}" fill="${ok?'var(--gold)':'#04230f'}" stroke="#fff" stroke-width="3"/>`+(small?'':L.map((t,j)=>`<text x="${x}" y="${by+bh+20+j*15}" text-anchor="middle" font-size="12" fill="${ok?'var(--gold)':'#cfe9da'}" font-family="Bungee,Impact,sans-serif" style="paint-order:stroke;stroke:#04230f;stroke-width:5px">${t}</text>`).join(''))}).join('')}
+  ${STOPS.filter(z=>z.mini).map((z,i)=>{const x=x0+(x2-x0)*z.p,ok=passed(z,now);const L=z.l2||[z.n.toUpperCase()];return `<circle cx="${x}" cy="${by}" r="${bh*.42}" fill="${ok?'var(--gold)':'#04230f'}" stroke="#fff" stroke-width="3"/>`+(small?'':L.map((t,j)=>`<text x="${x}" y="${by+bh+20+j*15}" text-anchor="middle" font-size="12" fill="${ok?'var(--gold)':'#cfe9da'}" font-family="Bungee,Impact,sans-serif" style="paint-order:stroke;stroke:#04230f;stroke-width:5px">${t}</text>`).join(''))}).join('')}
   ${cp(x0,true,'var(--g)')}${cp(xm,p>=.5,'var(--g)')}${cp(x2,done,'var(--r)')}
   ${lab(x0,by+bh+22,'SHOP',ls)}${lab(xm,by+bh+22,'SANTA ADWAITH',ls)}${lab(x2,by+bh+22,'BABY NABEEL',ls)}
   ${done?'':`<g transform="translate(${xr} ${by}) rotate(-60) scale(${rs})"><g transform="translate(0 -72)">${racket()}</g></g>
@@ -187,7 +193,7 @@ let lastMin=-1;
 function tick(){
   const now=Date.now(),left=Math.max(0,END-now);
   set('d',String(Math.floor(left/86400000)));set('h',pad(Math.floor(left/3600000)%24));set('m',pad(Math.floor(left/60000)%60));set('s',pad(Math.floor(left/1000)%60));
-  $('next').textContent=left?(STOPS.find(z=>z.t>now)||STOPS[STOPS.length-1]).n:'Delivered!';
+  $('next').textContent=left?(STOPS.find(z=>!passed(z,now))||STOPS[STOPS.length-1]).n:'Delivered!';
   if(!left){$('sticker').textContent='It’s here!';$('main').classList.add('done');}
   document.title=left?`${prev.d}d ${prev.h}:${prev.m}:${prev.s} · ArcSaber`:'ArcSaber is here!';
   const mn=Math.floor(now/60000);if(mn!==lastMin){lastMin=mn;draw();}
